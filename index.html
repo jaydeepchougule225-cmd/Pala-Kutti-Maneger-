@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pala Kutti Machine Manager</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    /* Safe padding for mobile bottom nav */
+    .pb-safe-nav {
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    }
+    @media (min-width: 768px) {
+      .pb-safe-nav {
+        padding-bottom: 3rem;
+      }
+    }
+    /* Active tab styles */
+    .desktop-tab-active {
+      background-color: #059669;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+    }
+    .mobile-tab-active {
+      color: #059669;
+    }
+    .mobile-tab-active .tab-icon-wrap {
+      background-color: #d1fae5;
+      color: #047857;
+    }
+    /* Modal animation */
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.18s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Top Header -->
+  <header class="bg-brand-600 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-tractor text-lg text-emerald-100"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-bold text-base sm:text-lg leading-tight truncate">Pala Kutti Machine Manager</h1>
+          <p class="text-[11px] text-emerald-100 truncate">2-Partner Sugarcane Pachad Kutti Tracker</p>
+        </div>
+      </div>
+
+      <!-- Live Sync Status Badge -->
+      <div id="syncBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-100 border border-amber-300/40 shrink-0 transition-colors">
+        <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+        <span id="syncText">Syncing...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-6xl w-full mx-auto px-3 sm:px-4 pt-4 pb-safe-nav flex-1">
+
+    <!-- Desktop Top Navigation Tabs -->
+    <nav class="hidden md:flex items-center gap-1.5 bg-white p-1.5 rounded-xl shadow-sm border border-slate-200 mb-5">
+      <button type="button" onclick="switchTab('dashboard')" id="dtab-dashboard" class="flex-1 py-2.5 px-3 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2 desktop-tab-active cursor-pointer">
+        <i class="fa-solid fa-chart-pie"></i> Dashboard
+      </button>
+      <button type="button" onclick="switchTab('entries')" id="dtab-entries" class="flex-1 py-2.5 px-3 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-2 cursor-pointer">
+        <i class="fa-solid fa-list-check"></i> Daily Entries
+      </button>
+      <button type="button" onclick="switchTab('fuel')" id="dtab-fuel" class="flex-1 py-2.5 px-3 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-2 cursor-pointer">
+        <i class="fa-solid fa-gas-pump"></i> Fuel / Mill
+      </button>
+      <button type="button" onclick="switchTab('report')" id="dtab-report" class="flex-1 py-2.5 px-3 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-2 cursor-pointer">
+        <i class="fa-solid fa-calendar-day"></i> Date Report
+      </button>
+      <button type="button" onclick="switchTab('settings')" id="dtab-settings" class="flex-1 py-2.5 px-3 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-2 cursor-pointer">
+        <i class="fa-solid fa-gear"></i> Settings
+      </button>
+    </nav>
+
+    <!-- =========================================================== -->
+    <!-- TAB 1: DASHBOARD                                            -->
+    <!-- =========================================================== -->
+    <section id="tab-dashboard" class="space-y-4">
+      <!-- Quick Actions -->
+      <div class="grid grid-cols-2 sm:flex gap-2.5">
+        <button type="button" onclick="switchTab('entries')" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm py-2.5 px-4 rounded-xl shadow-sm flex items-center justify-center gap-2 transition cursor-pointer">
+          <i class="fa-solid fa-plus-circle"></i> Add Farmer Entry
+        </button>
+        <button type="button" onclick="switchTab('fuel')" class="bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm py-2.5 px-4 rounded-xl shadow-sm flex items-center justify-center gap-2 transition cursor-pointer">
+          <i class="fa-solid fa-gas-pump"></i> Add Fuel / Mill
+        </button>
+        <button type="button" onclick="switchTab('report')" class="col-span-2 sm:col-span-1 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-semibold text-sm py-2.5 px-4 rounded-xl shadow-sm flex items-center justify-center gap-2 transition cursor-pointer">
+          <i class="fa-solid fa-calendar-day text-brand-600"></i> View Date Report
+        </button>
+      </div>
+
+      <!-- Overall Summary Tiles -->
+      <div class="grid grid-cols-2 lg:grid-cols-3 gap-3">
+        <!-- Total Revenue -->
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
+            <span>Total Revenue</span>
+            <span class="w-8 h-8 rounded-lg bg-emerald-50 text-brand-600 flex items-center justify-center"><i class="fa-solid fa-indian-rupee-sign"></i></span>
+          </div>
+          <div class="text-2xl font-extrabold text-slate-900" id="dashTotalRevenue">₹0</div>
+          <div class="text-[11px] text-slate-400 mt-1">All farmer jobs combined</div>
+        </div>
+
+        <!-- Total Payments Received -->
+        <div class="bg-brand-50 rounded-xl p-4 shadow-sm border border-emerald-200 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs font-semibold text-emerald-800 mb-1.5">
+            <span>Total Payments Received</span>
+            <span class="w-8 h-8 rounded-lg bg-emerald-100 text-brand-700 flex items-center justify-center"><i class="fa-solid fa-circle-check"></i></span>
+          </div>
+          <div class="text-2xl font-extrabold text-brand-700" id="dashTotalReceived">₹0</div>
+          <div class="text-[11px] text-emerald-700/80 mt-1">Advance + collected cash</div>
+        </div>
+
+        <!-- Remaining Payment -->
+        <div class="bg-amber-50 rounded-xl p-4 shadow-sm border border-amber-200 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs font-semibold text-amber-800 mb-1.5">
+            <span>Remaining Payment</span>
+            <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-clock"></i></span>
+          </div>
+          <div class="text-2xl font-extrabold text-amber-700" id="dashTotalRemaining">₹0</div>
+          <div class="text-[11px] text-amber-700/80 mt-1">Pending balance due</div>
+        </div>
+
+        <!-- Total Acres -->
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
+            <span>Total Acres</span>
+            <span class="w-8 h-8 rounded-lg bg-lime-100 text-green-700 flex items-center justify-center"><i class="fa-solid fa-wheat-awn"></i></span>
+          </div>
+          <div class="text-2xl font-extrabold text-slate-900" id="dashTotalAcres">0.00</div>
+          <div class="text-[11px] text-slate-400 mt-1">Completed kutti area</div>
+        </div>
+
+        <!-- Total Fuel/Diesel Cost -->
+        <div class="bg-orange-50 rounded-xl p-4 shadow-sm border border-orange-200 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs font-semibold text-orange-800 mb-1.5">
+            <span>Total Fuel / Diesel Cost</span>
+            <span class="w-8 h-8 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center"><i class="fa-solid fa-gas-pump"></i></span>
+          </div>
+          <div class="text-2xl font-extrabold text-orange-700" id="dashTotalFuel">₹0</div>
+          <div class="text-[11px] text-orange-800/80 mt-1" id="dashFuelSplit">Diesel: ₹0 | Petrol: ₹0</div>
+        </div>
+
+        <!-- Total Farmers Served -->
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
+            <span>Total Farmers Served</span>
+            <span class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center"><i class="fa-solid fa-users"></i></span>
+          </div>
+          <div class="text-2xl font-extrabold text-slate-900" id="dashTotalFarmers">0</div>
+          <div class="text-[11px] text-slate-400 mt-1">Total recorded jobs</div>
+        </div>
+      </div>
+
+      <!-- Partner Fuel/Mill Contribution Breakdown -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-slate-200 lg:col-span-2">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-bold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+              <i class="fa-solid fa-handshake text-brand-600"></i> Fuel / Mill Contributed by Partner
+            </h2>
+            <button type="button" onclick="switchTab('fuel')" class="text-xs font-semibold text-brand-600 hover:underline cursor-pointer">View Logs</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="dashPartnerFuelCards">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="bg-slate-900 text-white rounded-xl p-4 sm:p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Net Earnings (Revenue − Fuel)</p>
+            <div class="text-3xl font-extrabold text-emerald-400 mt-1.5" id="dashNetEarnings">₹0</div>
+            <p class="text-xs text-slate-400 mt-1">Before other maintenance expenses</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-700 flex items-center justify-between text-xs">
+            <span class="text-slate-300">Cash in Hand (Received − Fuel)</span>
+            <span class="font-bold text-white text-sm" id="dashCashInHand">₹0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-slate-200">
+        <h2 class="font-bold text-slate-800 text-sm sm:text-base mb-3 flex items-center gap-2">
+          <i class="fa-solid fa-clock-rotate-left text-slate-500"></i> Recent Activity
+        </h2>
+        <div id="dashRecentActivity" class="divide-y divide-slate-100">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- TAB 2: DAILY ENTRIES                                        -->
+    <!-- =========================================================== -->
+    <section id="tab-entries" class="hidden space-y-5">
+      <!-- Add / Edit Farmer Entry Form -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-brand-600 text-white px-4 py-3 flex items-center justify-between">
+          <h2 class="font-bold text-sm sm:text-base flex items-center gap-2" id="entryFormTitle">
+            <i class="fa-solid fa-plus-circle"></i> Add Daily Farmer Entry
+          </h2>
+          <button type="button" id="entryCancelEditBtn" onclick="resetEntryForm()" class="hidden text-xs font-semibold bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-lg cursor-pointer">
+            Cancel Edit
+          </button>
+        </div>
+
+        <form id="entryForm" onsubmit="handleSaveEntry(event)" class="p-4 sm:p-5 space-y-3.5">
+          <input type="hidden" id="entryId" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Date *</label>
+              <input type="date" id="entryDate" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Farmer Name *</label>
+              <input type="text" id="entryFarmerName" required placeholder="e.g. Suresh Patil" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Village *</label>
+              <input type="text" id="entryVillage" required placeholder="e.g. Ankalkhop" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Acres *</label>
+              <input type="number" step="0.01" min="0.01" id="entryAcres" required oninput="updateEntryCalculations()" placeholder="1.5" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Per-Acre Cost (₹) *</label>
+              <input type="number" step="1" min="0" id="entryRate" required oninput="updateEntryCalculations()" placeholder="2000" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Advance / Received (₹)</label>
+              <input type="number" step="1" min="0" id="entryReceived" oninput="updateEntryCalculations()" placeholder="0" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Added By *</label>
+              <select id="entryAddedBy" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-600 bg-white">
+                <!-- Populated with Partner names -->
+              </select>
+            </div>
+          </div>
+
+          <!-- Auto-calculated Totals Preview -->
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <div class="bg-brand-50 border border-emerald-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between">
+              <span class="text-xs font-semibold text-emerald-800">Total Amount</span>
+              <span class="text-base sm:text-lg font-extrabold text-brand-700" id="entryCalcTotal">₹0</span>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between">
+              <span class="text-xs font-semibold text-amber-800">Remaining Amount</span>
+              <span class="text-base sm:text-lg font-extrabold text-amber-700" id="entryCalcRemaining">₹0</span>
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-1">
+            <button type="submit" id="entrySubmitBtn" class="w-full sm:w-auto bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm px-6 py-2.5 rounded-xl shadow-sm transition cursor-pointer flex items-center justify-center gap-2">
+              <i class="fa-solid fa-floppy-disk"></i> Save Farmer Entry
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Search Filter -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <h3 class="font-bold text-slate-800 text-sm sm:text-base">Date-Wise Farmer Entries</h3>
+        <div class="relative w-full sm:w-64">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input type="text" id="entrySearch" oninput="renderEntries()" placeholder="Search farmer or village..." class="w-full bg-white border border-slate-300 rounded-xl pl-8 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+        </div>
+      </div>
+
+      <!-- Grouped Farmer Entries List -->
+      <div id="entriesContainer" class="space-y-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- TAB 3: FUEL / MILL                                          -->
+    <!-- =========================================================== -->
+    <section id="tab-fuel" class="hidden space-y-5">
+      <!-- Add Fuel Entry Form -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-amber-500 text-white px-4 py-3 flex items-center justify-between">
+          <h2 class="font-bold text-sm sm:text-base flex items-center gap-2">
+            <i class="fa-solid fa-gas-pump"></i> Add Fuel / Mill Entry
+          </h2>
+        </div>
+
+        <form id="fuelForm" onsubmit="handleSaveFuel(event)" class="p-4 sm:p-5 space-y-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Date *</label>
+              <input type="date" id="fuelDate" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Fuel Type *</label>
+              <select id="fuelType" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white">
+                <option value="Diesel">Diesel</option>
+                <option value="Petrol">Petrol</option>
+                <option value="Oil">Oil</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Paid By *</label>
+              <select id="fuelPaidBy" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white">
+                <!-- Populated with Partner names -->
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Amount (₹) *</label>
+              <input type="number" step="1" min="1" id="fuelAmount" required placeholder="1500" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Litres (Optional)</label>
+              <input type="number" step="0.01" min="0" id="fuelLitres" placeholder="16.5" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Notes (Optional)</label>
+              <input type="text" id="fuelNotes" placeholder="e.g. HP Pump refill" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-1">
+            <button type="submit" class="w-full sm:w-auto bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm px-6 py-2.5 rounded-xl shadow-sm transition cursor-pointer flex items-center justify-center gap-2">
+              <i class="fa-solid fa-plus"></i> Save Fuel Log
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Date-wise Fuel Logs -->
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-slate-800 text-sm sm:text-base">Date-Wise Fuel Logs</h3>
+        <span class="text-xs font-bold text-orange-700 bg-orange-100 px-3 py-1 rounded-full" id="fuelOverallBadge">Total: ₹0</span>
+      </div>
+
+      <div id="fuelContainer" class="space-y-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- TAB 4: DATE REPORT                                          -->
+    <!-- =========================================================== -->
+    <section id="tab-report" class="hidden space-y-4">
+      <!-- Date Picker Toolbar -->
+      <div class="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-emerald-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-bold text-slate-900 text-lg flex items-center gap-2">
+            <i class="fa-solid fa-calendar-day text-brand-600"></i> Date Report
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">Select any date to view totals and every farmer entry recorded on that day.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="shiftReportDate(-1)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs px-3 py-2.5 rounded-xl flex items-center gap-1 transition cursor-pointer">
+            <i class="fa-solid fa-chevron-left"></i> Prev Day
+          </button>
+          <input type="date" id="reportDatePicker" onchange="renderDateReport()" class="border-2 border-brand-600 rounded-xl px-3.5 py-2 text-sm font-bold text-slate-900 bg-brand-50/50 focus:outline-none focus:ring-2 focus:ring-brand-600" />
+          <button type="button" onclick="shiftReportDate(1)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs px-3 py-2.5 rounded-xl flex items-center gap-1 transition cursor-pointer">
+            Next Day <i class="fa-solid fa-chevron-right"></i>
+          </button>
+          <button type="button" onclick="setReportToday()" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs px-3.5 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
+            Today
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Prominent Summary Tiles for Selected Date -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- Total Diesel -->
+        <div class="bg-orange-50 rounded-xl p-4 sm:p-5 shadow-sm border border-orange-200 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-orange-800 text-xs font-bold uppercase tracking-wide mb-2">
+            <span>Total Diesel</span>
+            <span class="w-8 h-8 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center"><i class="fa-solid fa-gas-pump"></i></span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-orange-700" id="repTotalDiesel">₹0</div>
+          <div class="text-[11px] text-orange-800/80 mt-1.5 font-medium" id="repFuelSplit">Diesel: ₹0</div>
+        </div>
+
+        <!-- Total Acres -->
+        <div class="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-slate-600 text-xs font-bold uppercase tracking-wide mb-2">
+            <span>Total Acres</span>
+            <span class="w-8 h-8 rounded-lg bg-lime-100 text-green-700 flex items-center justify-center"><i class="fa-solid fa-wheat-awn"></i></span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-slate-900" id="repTotalAcres">0.00</div>
+          <div class="text-[11px] text-slate-500 mt-1.5 font-medium" id="repFarmerCount">0 farmer jobs</div>
+        </div>
+
+        <!-- Total Payments Received -->
+        <div class="bg-brand-50 rounded-xl p-4 sm:p-5 shadow-sm border border-emerald-200 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-emerald-800 text-xs font-bold uppercase tracking-wide mb-2">
+            <span>Total Payments Received</span>
+            <span class="w-8 h-8 rounded-lg bg-emerald-100 text-brand-700 flex items-center justify-center"><i class="fa-solid fa-circle-check"></i></span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-brand-700" id="repTotalReceived">₹0</div>
+          <div class="text-[11px] text-emerald-800/80 mt-1.5 font-medium" id="repRemainingNote">Remaining: ₹0</div>
+        </div>
+
+        <!-- Total Revenue -->
+        <div class="bg-slate-900 text-white rounded-xl p-4 sm:p-5 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between text-slate-300 text-xs font-bold uppercase tracking-wide mb-2">
+            <span>Total Revenue</span>
+            <span class="w-8 h-8 rounded-lg bg-white/10 text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-indian-rupee-sign"></i></span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-emerald-400" id="repTotalRevenue">₹0</div>
+          <div class="text-[11px] text-slate-400 mt-1.5 font-medium">Sum of total amounts</div>
+        </div>
+      </div>
+
+      <!-- Farmer Entries Table for Selected Date -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+          <h3 class="font-bold text-slate-800 text-sm sm:text-base">
+            Farmer Entries for <span id="repDateLabel" class="text-brand-600">Today</span>
+          </h3>
+        </div>
+
+        <!-- Responsive Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[620px]">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                <th class="py-3 px-4">Farmer Name</th>
+                <th class="py-3 px-4">Village</th>
+                <th class="py-3 px-4 text-right">Total Acres</th>
+                <th class="py-3 px-4 text-right">Per-Acre Cost</th>
+                <th class="py-3 px-4 text-right">Total</th>
+                <th class="py-3 px-4 text-right">Payment Received</th>
+              </tr>
+            </thead>
+            <tbody id="repTableBody" class="divide-y divide-slate-100 text-sm">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <div id="repEmptyState" class="hidden p-10 text-center">
+          <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3 text-xl">
+            <i class="fa-solid fa-calendar-xmark"></i>
+          </div>
+          <p class="font-semibold text-slate-700 text-sm">No Farmer Entries on This Date</p>
+          <p class="text-xs text-slate-500 mt-1">Select another date above or add a new entry in the Daily Entries tab.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- TAB 5: SETTINGS                                             -->
+    <!-- =========================================================== -->
+    <section id="tab-settings" class="hidden space-y-4">
+      <!-- Partner & Default Rate Settings -->
+      <div class="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-slate-200">
+        <h2 class="font-bold text-slate-800 text-base mb-1 flex items-center gap-2">
+          <i class="fa-solid fa-users text-brand-600"></i> Partner Names & Default Cost
+        </h2>
+        <p class="text-xs text-slate-500 mb-4">Changes are synced live to Firebase so both phones see the exact same partner names and default rate.</p>
+
+        <form onsubmit="handleSaveSettings(event)" class="space-y-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Partner 1 Name *</label>
+              <input type="text" id="setPartner1" required placeholder="e.g. Rajesh" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Partner 2 Name *</label>
+              <input type="text" id="setPartner2" required placeholder="e.g. Mahesh" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Default Per-Acre Cost (₹)</label>
+              <input type="number" step="1" min="0" id="setDefaultRate" placeholder="2000" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-600" />
+            </div>
+          </div>
+          <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
+            Save Settings
+          </button>
+        </form>
+      </div>
+
+      <!-- Backup & Restore -->
+      <div class="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-slate-200">
+        <h2 class="font-bold text-slate-800 text-base mb-1 flex items-center gap-2">
+          <i class="fa-solid fa-file-arrow-down text-emerald-700"></i> Backup & Restore (JSON)
+        </h2>
+        <p class="text-xs text-slate-500 mb-4">Download a backup copy of all your entries and fuel logs, or restore from a previous JSON backup file.</p>
+        <div class="flex flex-wrap gap-2.5">
+          <button type="button" onclick="exportJsonBackup()" class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer">
+            <i class="fa-solid fa-download"></i> Export JSON Backup
+          </button>
+          <label class="bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer">
+            <i class="fa-solid fa-upload"></i> Import JSON Backup
+            <input type="file" accept=".json,application/json" onchange="importJsonBackup(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Danger Zone -->
+      <div class="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-red-200">
+        <h2 class="font-bold text-red-700 text-base mb-1 flex items-center gap-2">
+          <i class="fa-solid fa-triangle-exclamation"></i> Clear All Data
+        </h2>
+        <p class="text-xs text-slate-500 mb-4">This permanently deletes all farmer entries and fuel logs from Firebase and both connected phones.</p>
+        <button type="button" onclick="askClearAllData()" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer">
+          <i class="fa-solid fa-trash-can"></i> Clear All Data
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-30 flex justify-around items-center px-1 py-1.5 shadow-[0_-2px_10px_rgba(0,0,0,0.06)]">
+    <button type="button" onclick="switchTab('dashboard')" id="mtab-dashboard" class="flex-1 flex flex-col items-center py-1 text-[10px] font-semibold mobile-tab-active">
+      <span class="tab-icon-wrap w-10 h-7 rounded-full flex items-center justify-center mb-0.5 transition">
+        <i class="fa-solid fa-chart-pie text-sm"></i>
+      </span>
+      Dashboard
+    </button>
+    <button type="button" onclick="switchTab('entries')" id="mtab-entries" class="flex-1 flex flex-col items-center py-1 text-[10px] font-semibold text-slate-500">
+      <span class="tab-icon-wrap w-10 h-7 rounded-full flex items-center justify-center mb-0.5 transition">
+        <i class="fa-solid fa-list-check text-sm"></i>
+      </span>
+      Entries
+    </button>
+    <button type="button" onclick="switchTab('fuel')" id="mtab-fuel" class="flex-1 flex flex-col items-center py-1 text-[10px] font-semibold text-slate-500">
+      <span class="tab-icon-wrap w-10 h-7 rounded-full flex items-center justify-center mb-0.5 transition">
+        <i class="fa-solid fa-gas-pump text-sm"></i>
+      </span>
+      Fuel / Mill
+    </button>
+    <button type="button" onclick="switchTab('report')" id="mtab-report" class="flex-1 flex flex-col items-center py-1 text-[10px] font-semibold text-slate-500">
+      <span class="tab-icon-wrap w-10 h-7 rounded-full flex items-center justify-center mb-0.5 transition">
+        <i class="fa-solid fa-calendar-day text-sm"></i>
+      </span>
+      Date Report
+    </button>
+    <button type="button" onclick="switchTab('settings')" id="mtab-settings" class="flex-1 flex flex-col items-center py-1 text-[10px] font-semibold text-slate-500">
+      <span class="tab-icon-wrap w-10 h-7 rounded-full flex items-center justify-center mb-0.5 transition">
+        <i class="fa-solid fa-gear text-sm"></i>
+      </span>
+      Settings
+    </button>
+  </nav>
+
+  <!-- MODAL: Add Payment / Mark Paid -->
+  <div id="paymentModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-3">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl overflow-hidden animate-pop">
+      <div class="bg-brand-600 text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 class="font-bold text-base">Add Payment / Mark Paid</h3>
+        <button type="button" onclick="closePaymentModal()" class="text-white/80 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <form onsubmit="handleAddPayment(event)" class="p-5 space-y-3.5">
+        <input type="hidden" id="payEntryId" />
+        <div class="text-sm">
+          <p class="font-bold text-slate-900" id="payFarmerName">Farmer Name</p>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Total: <span class="font-semibold text-slate-800" id="payTotal">₹0</span> &bull;
+            Remaining: <span class="font-bold text-amber-700" id="payRemaining">₹0</span>
+          </p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Amount Received (₹) *</label>
+          <input type="number" min="1" step="1" id="payAmount" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-base font-bold focus:outline-none focus:ring-2 focus:ring-brand-600" />
+        </div>
+        <button type="button" onclick="fillFullRemaining()" class="text-xs font-semibold bg-brand-50 hover:bg-emerald-100 text-brand-700 border border-emerald-200 px-3 py-1.5 rounded-lg cursor-pointer">
+          Mark Full Remaining Paid
+        </button>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closePaymentModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 rounded-xl text-sm cursor-pointer">Cancel</button>
+          <button type="submit" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2.5 rounded-xl text-sm cursor-pointer">Save Payment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Custom Confirm Dialog (No alert/confirm used) -->
+  <div id="confirmModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-2xl shadow-xl p-5 text-center space-y-4 animate-pop">
+      <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto text-xl">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <div>
+        <h3 class="font-bold text-slate-900 text-base" id="confirmTitle">Confirm Action</h3>
+        <p class="text-xs text-slate-500 mt-1" id="confirmMessage">This action cannot be undone.</p>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeConfirmModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 rounded-xl text-sm cursor-pointer">Cancel</button>
+        <button type="button" id="confirmYesBtn" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-2.5 rounded-xl text-sm cursor-pointer">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg z-50 transition-all duration-300 opacity-0 pointer-events-none flex items-center gap-2">
+    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toastText">Saved!</span>
+  </div>
+
+  <!-- Firebase App + Realtime Database SDK (Compat v10 for rock-solid single-file reliability) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    // =========================================================================
+    // FIREBASE CONFIGURATION (Exact user config)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyD6DLAZTxAx4dBQyWoVcU9-pkPtBQSzgQo",
+      authDomain: "pala-kutti-manager.firebaseapp.com",
+      databaseURL: "https://pala-kutti-manager-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "pala-kutti-manager",
+      storageBucket: "pala-kutti-manager.firebasestorage.app",
+      messagingSenderId: "755505329929",
+      appId: "1:755505329929:web:6a464b7f05b8916df2c5d8",
+      measurementId: "G-PQLJGXRW0J"
+    };
+
+    const LOCAL_CACHE_KEY = 'pala_kutti_rtdb_cache_v1';
+    const DB_ROOT = 'palaKuttiData';
+
+    let db = null;
+    let rootRef = null;
+    let firebaseReady = false;
+
+    // Application State
+    let state = {
+      entries: {},   // Object map of id -> entry
+      fuelLogs: {},  // Object map of id -> fuelLog
+      settings: {
+        partner1: 'Partner 1',
+        partner2: 'Partner 2',
+        defaultRate: 2000
+      }
+    };
+
+    // =========================================================================
+    // SYNC STATUS INDICATOR
+    // =========================================================================
+    function setSyncStatus(mode) {
+      const badge = document.getElementById('syncBadge');
+      const dot = document.getElementById('syncDot');
+      const text = document.getElementById('syncText');
+
+      badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 transition-colors border ';
+      dot.className = 'w-2 h-2 rounded-full ';
+
+      if (mode === 'synced') {
+        badge.className += 'bg-emerald-950/30 text-emerald-50 border-emerald-300/40';
+        dot.className += 'bg-emerald-300';
+        text.textContent = 'Synced Live';
+      } else if (mode === 'syncing') {
+        badge.className += 'bg-amber-500/25 text-amber-50 border-amber-300/40';
+        dot.className += 'bg-amber-300 animate-pulse';
+        text.textContent = 'Syncing...';
+      } else {
+        badge.className += 'bg-red-500/25 text-red-50 border-red-300/40';
+        dot.className += 'bg-red-300';
+        text.textContent = 'Offline / Local';
+      }
+    }
+
+    // =========================================================================
+    // LOCAL STORAGE CACHE
+    // =========================================================================
+    function loadCache() {
+      try {
+        const raw = localStorage.getItem(LOCAL_CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.entries = parsed.entries && typeof parsed.entries === 'object' ? parsed.entries : {};
+          state.fuelLogs = parsed.fuelLogs && typeof parsed.fuelLogs === 'object' ? parsed.fuelLogs : {};
+          if (parsed.settings && typeof parsed.settings === 'object') {
+            state.settings = {
+              partner1: parsed.settings.partner1 || 'Partner 1',
+              partner2: parsed.settings.partner2 || 'Partner 2',
+              defaultRate: Number(parsed.settings.defaultRate) || 2000
+            };
+          }
+        }
+      } catch (err) {
+        console.warn('Cache load failed:', err);
+      }
+    }
+
+    function saveCache() {
+      try {
+        localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('Cache save failed:', err);
+      }
+    }
+
+    // =========================================================================
+    // FIREBASE REALTIME DATABASE INIT & LIVE LISTENERS
+    // =========================================================================
+    function initFirebase() {
+      try {
+        if (typeof firebase === 'undefined') {
+          setSyncStatus('offline');
+          return;
+        }
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.database();
+        rootRef = db.ref(DB_ROOT);
+        firebaseReady = true;
+
+        // Monitor connection status
+        db.ref('.info/connected').on('value', (snap) => {
+          if (snap.val() === true) {
+            setSyncStatus('synced');
+          } else {
+            setSyncStatus('offline');
+          }
+        });
+
+        // Listen live to palaKuttiData
+        rootRef.on('value', (snapshot) => {
+          const data = snapshot.val();
+          if (data) {
+            state.entries = data.entries && typeof data.entries === 'object' ? data.entries : {};
+            state.fuelLogs = data.fuelLogs && typeof data.fuelLogs === 'object' ? data.fuelLogs : {};
+            if (data.settings && typeof data.settings === 'object') {
+              state.settings = {
+                partner1: data.settings.partner1 || 'Partner 1',
+                partner2: data.settings.partner2 || 'Partner 2',
+                defaultRate: Number(data.settings.defaultRate) || 2000
+              };
+            }
+          } else {
+            state.entries = {};
+            state.fuelLogs = {};
+          }
+          saveCache();
+          renderAll();
+          setSyncStatus('synced');
+        }, (err) => {
+          console.error('Firebase read error:', err);
+          setSyncStatus('offline');
+        });
+      } catch (err) {
+        console.error('Firebase init failed:', err);
+        setSyncStatus('offline');
+      }
+    }
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function getTodayStr() {
+      const d = new Date();
+      const offset = d.getTimezoneOffset();
+      return new Date(d.getTime() - offset * 60000).toISOString().split('T')[0];
+    }
+
+    function formatDateNice(dateStr) {
+      if (!dateStr) return '-';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${parseInt(parts[2], 10)} ${months[parseInt(parts[1], 10) - 1]} ${parts[0]}`;
+    }
+
+    function formatINR(val) {
+      const num = Number(val) || 0;
+      return '₹' + Math.round(num).toLocaleString('en-IN');
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      t.classList.remove('opacity-0', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('opacity-0', 'pointer-events-none'), 2400);
+    }
+
+    function getEntriesArray() {
+      return Object.entries(state.entries).map(([id, obj]) => ({ id, ...obj }));
+    }
+
+    function getFuelArray() {
+      return Object.entries(state.fuelLogs).map(([id, obj]) => ({ id, ...obj }));
+    }
+
+    // =========================================================================
+    // TAB NAVIGATION
+    // =========================================================================
+    function switchTab(tab) {
+      const tabs = ['dashboard', 'entries', 'fuel', 'report', 'settings'];
+      tabs.forEach(t => {
+        const sec = document.getElementById(`tab-${t}`);
+        const dBtn = document.getElementById(`dtab-${t}`);
+        const mBtn = document.getElementById(`mtab-${t}`);
+        if (t === tab) {
+          sec.classList.remove('hidden');
+          dBtn.classList.add('desktop-tab-active');
+          dBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+          mBtn.classList.add('mobile-tab-active');
+          mBtn.classList.remove('text-slate-500');
+        } else {
+          sec.classList.add('hidden');
+          dBtn.classList.remove('desktop-tab-active');
+          dBtn.classList.add('text-slate-600', 'hover:bg-slate-100');
+          mBtn.classList.remove('mobile-tab-active');
+          mBtn.classList.add('text-slate-500');
+        }
+      });
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // MASTER RENDER
+    // =========================================================================
+    function renderAll() {
+      populatePartnerDropdowns();
+      renderDashboard();
+      renderEntries();
+      renderFuelLogs();
+      renderDateReport();
+      renderSettings();
+    }
+
+    function populatePartnerDropdowns() {
+      const p1 = state.settings.partner1 || 'Partner 1';
+      const p2 = state.settings.partner2 || 'Partner 2';
+
+      const entryAddedBy = document.getElementById('entryAddedBy');
+      const prevEntryP = entryAddedBy.value;
+      entryAddedBy.innerHTML = `<option value="${escapeHtml(p1)}">${escapeHtml(p1)}</option><option value="${escapeHtml(p2)}">${escapeHtml(p2)}</option>`;
+      if (prevEntryP === p1 || prevEntryP === p2) entryAddedBy.value = prevEntryP;
+
+      const fuelPaidBy = document.getElementById('fuelPaidBy');
+      const prevFuelP = fuelPaidBy.value;
+      fuelPaidBy.innerHTML = `<option value="${escapeHtml(p1)}">${escapeHtml(p1)}</option><option value="${escapeHtml(p2)}">${escapeHtml(p2)}</option>`;
+      if (prevFuelP === p1 || prevFuelP === p2) fuelPaidBy.value = prevFuelP;
+    }
+
+    // =========================================================================
+    // 1. RENDER DASHBOARD
+    // =========================================================================
+    function renderDashboard() {
+      const entries = getEntriesArray();
+      const fuels = getFuelArray();
+
+      let totalRevenue = 0;
+      let totalReceived = 0;
+      let totalAcres = 0;
+      entries.forEach(e => {
+        const total = (Number(e.acres) || 0) * (Number(e.rate) || 0);
+        totalRevenue += total;
+        totalReceived += Number(e.received) || 0;
+        totalAcres += Number(e.acres) || 0;
+      });
+      const totalRemaining = Math.max(0, totalRevenue - totalReceived);
+
+      const p1 = state.settings.partner1 || 'Partner 1';
+      const p2 = state.settings.partner2 || 'Partner 2';
+      let totalDiesel = 0;
+      let totalPetrol = 0;
+      let totalOil = 0;
+      let p1Fuel = 0;
+      let p2Fuel = 0;
+
+      fuels.forEach(f => {
+        const amt = Number(f.amount) || 0;
+        if (f.type === 'Diesel') totalDiesel += amt;
+        else if (f.type === 'Petrol') totalPetrol += amt;
+        else totalOil += amt;
+
+        if (f.paidBy === p1) p1Fuel += amt;
+        else if (f.paidBy === p2) p2Fuel += amt;
+        else p1Fuel += amt;
+      });
+
+      const totalFuel = totalDiesel + totalPetrol + totalOil;
+      const netEarnings = totalRevenue - totalFuel;
+      const cashInHand = totalReceived - totalFuel;
+
+      document.getElementById('dashTotalRevenue').textContent = formatINR(totalRevenue);
+      document.getElementById('dashTotalReceived').textContent = formatINR(totalReceived);
+      document.getElementById('dashTotalRemaining').textContent = formatINR(totalRemaining);
+      document.getElementById('dashTotalAcres').textContent = totalAcres.toFixed(2);
+      document.getElementById('dashTotalFuel').textContent = formatINR(totalFuel);
+      document.getElementById('dashFuelSplit').textContent =
+        `Diesel: ${formatINR(totalDiesel)} | Petrol: ${formatINR(totalPetrol)}${totalOil > 0 ? ' | Oil: ' + formatINR(totalOil) : ''}`;
+      document.getElementById('dashTotalFarmers').textContent = entries.length;
+      document.getElementById('dashNetEarnings').textContent = formatINR(netEarnings);
+      document.getElementById('dashCashInHand').textContent = formatINR(cashInHand);
+
+      // Partner Fuel Cards
+      document.getElementById('dashPartnerFuelCards').innerHTML = [
+        { name: p1, amount: p1Fuel, badge: 'Partner 1' },
+        { name: p2, amount: p2Fuel, badge: 'Partner 2' }
+      ].map(p => `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-brand-100 text-brand-700 font-bold text-sm flex items-center justify-center">
+              ${escapeHtml(p.name.charAt(0).toUpperCase())}
+            </div>
+            <div>
+              <div class="font-bold text-slate-900 text-sm">${escapeHtml(p.name)}</div>
+              <div class="text-[11px] text-slate-500">${p.badge}</div>
+            </div>
+          </div>
+          <div class="font-extrabold text-orange-700 text-lg">${formatINR(p.amount)}</div>
+        </div>
+      `).join('');
+
+      // Recent Activity
+      const recent = [
+        ...entries.map(e => ({
+          date: e.date || '',
+          ts: e.updatedAt || e.createdAt || 0,
+          icon: 'fa-wheat-awn',
+          bg: 'bg-brand-100 text-brand-700',
+          title: `${escapeHtml(e.farmerName)} (${escapeHtml(e.village || '-')})`,
+          sub: `${e.acres} Acres × ₹${e.rate} • ${formatDateNice(e.date)}`,
+          val: formatINR((Number(e.acres) || 0) * (Number(e.rate) || 0)),
+          cls: 'text-slate-900'
+        })),
+        ...fuels.map(f => ({
+          date: f.date || '',
+          ts: f.createdAt || 0,
+          icon: 'fa-gas-pump',
+          bg: f.type === 'Diesel' ? 'bg-orange-100 text-orange-600' : 'bg-yellow-100 text-yellow-700',
+          title: `${escapeHtml(f.type)} (${escapeHtml(f.paidBy)})`,
+          sub: `${f.litres ? f.litres + ' L • ' : ''}${formatDateNice(f.date)}`,
+          val: '-' + formatINR(f.amount),
+          cls: 'text-orange-700'
+        }))
+      ].sort((a, b) => b.date.localeCompare(a.date) || b.ts - a.ts).slice(0, 6);
+
+      const recEl = document.getElementById('dashRecentActivity');
+      if (recent.length === 0) {
+        recEl.innerHTML = `<div class="py-6 text-center text-xs text-slate-500">No entries recorded yet. Go to <strong>Daily Entries</strong> to add your first farmer job.</div>`;
+      } else {
+        recEl.innerHTML = recent.map(r => `
+          <div class="py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${r.bg}">
+                <i class="fa-solid ${r.icon} text-sm"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="font-semibold text-slate-800 text-sm truncate">${r.title}</div>
+                <div class="text-xs text-slate-500 truncate">${r.sub}</div>
+              </div>
+            </div>
+            <div class="font-bold text-sm shrink-0 ${r.cls}">${r.val}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // =========================================================================
+    // 2. DAILY ENTRIES (CRUD + LIVE FIREBASE SYNC)
+    // =========================================================================
+    function updateEntryCalculations() {
+      const acres = Number(document.getElementById('entryAcres').value) || 0;
+      const rate = Number(document.getElementById('entryRate').value) || 0;
+      const received = Number(document.getElementById('entryReceived').value) || 0;
+      const total = acres * rate;
+      const remaining = Math.max(0, total - received);
+      document.getElementById('entryCalcTotal').textContent = formatINR(total);
+      document.getElementById('entryCalcRemaining').textContent = formatINR(remaining);
+    }
+
+    function resetEntryForm() {
+      document.getElementById('entryForm').reset();
+      document.getElementById('entryId').value = '';
+      document.getElementById('entryDate').value = getTodayStr();
+      document.getElementById('entryRate').value = state.settings.defaultRate || 2000;
+      document.getElementById('entryFormTitle').innerHTML = '<i class="fa-solid fa-plus-circle"></i> Add Daily Farmer Entry';
+      document.getElementById('entrySubmitBtn').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Farmer Entry';
+      document.getElementById('entryCancelEditBtn').classList.add('hidden');
+      updateEntryCalculations();
+    }
+
+    function handleSaveEntry(e) {
+      e.preventDefault();
+      const editId = document.getElementById('entryId').value;
+      const id = editId || ('e_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+      const existing = state.entries[id];
+
+      const entry = {
+        date: document.getElementById('entryDate').value,
+        farmerName: document.getElementById('entryFarmerName').value.trim(),
+        village: document.getElementById('entryVillage').value.trim(),
+        acres: Number(document.getElementById('entryAcres').value) || 0,
+        rate: Number(document.getElementById('entryRate').value) || 0,
+        received: Number(document.getElementById('entryReceived').value) || 0,
+        addedBy: document.getElementById('entryAddedBy').value,
+        createdAt: existing ? (existing.createdAt || Date.now()) : Date.now(),
+        updatedAt: Date.now()
+      };
+
+      state.entries[id] = entry;
+      saveCache();
+      renderAll();
+
+      if (firebaseReady && rootRef) {
+        setSyncStatus('syncing');
+        rootRef.child(`entries/${id}`).set(entry)
+          .then(() => { setSyncStatus('synced'); showToast(editId ? 'Entry updated live!' : 'Entry saved & synced!'); })
+          .catch(() => { setSyncStatus('offline'); showToast('Saved locally (offline).'); });
+      } else {
+        showToast('Saved locally (offline).');
+      }
+
+      resetEntryForm();
+    }
+
+    function editEntry(id) {
+      const e = state.entries[id];
+      if (!e) return;
+      document.getElementById('entryId').value = id;
+      document.getElementById('entryDate').value = e.date;
+      document.getElementById('entryFarmerName').value = e.farmerName || '';
+      document.getElementById('entryVillage').value = e.village || '';
+      document.getElementById('entryAcres').value = e.acres;
+      document.getElementById('entryRate').value = e.rate;
+      document.getElementById('entryReceived').value = e.received || 0;
+      document.getElementById('entryAddedBy').value = e.addedBy || state.settings.partner1;
+
+      document.getElementById('entryFormTitle').innerHTML = '<i class="fa-solid fa-pen"></i> Edit Farmer Entry';
+      document.getElementById('entrySubmitBtn').innerHTML = '<i class="fa-solid fa-check"></i> Update Entry';
+      document.getElementById('entryCancelEditBtn').classList.remove('hidden');
+      updateEntryCalculations();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteEntry(id) {
+      openConfirm('Delete Farmer Entry?', 'This record will be removed from both phones.', () => {
+        delete state.entries[id];
+        saveCache();
+        renderAll();
+        if (firebaseReady && rootRef) {
+          setSyncStatus('syncing');
+          rootRef.child(`entries/${id}`).remove()
+            .then(() => { setSyncStatus('synced'); showToast('Entry deleted.'); })
+            .catch(() => setSyncStatus('offline'));
+        } else {
+          showToast('Entry deleted.');
+        }
+      });
+    }
+
+    function renderEntries() {
+      const container = document.getElementById('entriesContainer');
+      const q = (document.getElementById('entrySearch').value || '').toLowerCase().trim();
+      const filtered = getEntriesArray().filter(e =>
+        !q ||
+        (e.farmerName || '').toLowerCase().includes(q) ||
+        (e.village || '').toLowerCase().includes(q)
+      );
+
+      const grouped = {};
+      filtered.forEach(e => {
+        const d = e.date || 'Unknown';
+        if (!grouped[d]) grouped[d] = [];
+        grouped[d].push(e);
+      });
+
+      const sortedDates = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
+      if (sortedDates.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-xl p-10 text-center border border-dashed border-slate-300">
+            <i class="fa-solid fa-list-check text-3xl text-slate-300 mb-2"></i>
+            <p class="font-semibold text-slate-600 text-sm">No Farmer Entries Found</p>
+            <p class="text-xs text-slate-400 mt-1">Use the form above to add a daily farmer job.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = sortedDates.map(date => {
+        const cards = grouped[date].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).map(e => {
+          const total = (Number(e.acres) || 0) * (Number(e.rate) || 0);
+          const received = Number(e.received) || 0;
+          const remaining = Math.max(0, total - received);
+          const isPaid = remaining <= 0;
+
+          return `
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex flex-col gap-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h4 class="font-bold text-slate-900 text-base">${escapeHtml(e.farmerName)}</h4>
+                  <p class="text-xs text-slate-500 mt-0.5">
+                    <i class="fa-solid fa-location-dot text-slate-400 mr-1"></i>${escapeHtml(e.village || '-')}
+                    &bull; ${e.acres} Acres &times; ${formatINR(e.rate)}/acre
+                    &bull; Added by ${escapeHtml(e.addedBy || state.settings.partner1)}
+                  </p>
+                </div>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0 ${isPaid ? 'bg-brand-100 text-brand-700' : 'bg-amber-100 text-amber-800'}">
+                  ${isPaid ? 'Paid' : 'Pending'}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 text-center text-xs bg-slate-50 p-2.5 rounded-xl">
+                <div>
+                  <div class="text-slate-500">Total Amount</div>
+                  <div class="font-bold text-slate-900 text-sm">${formatINR(total)}</div>
+                </div>
+                <div>
+                  <div class="text-brand-700">Received</div>
+                  <div class="font-bold text-brand-700 text-sm">${formatINR(received)}</div>
+                </div>
+                <div>
+                  <div class="text-amber-700">Remaining</div>
+                  <div class="font-bold text-amber-700 text-sm">${formatINR(remaining)}</div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-end gap-2">
+                ${!isPaid ? `
+                <button type="button" onclick="openPaymentModal('${e.id}')" class="text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white px-3 py-1.5 rounded-lg flex items-center gap-1 transition cursor-pointer">
+                  <i class="fa-solid fa-indian-rupee-sign"></i> Mark Paid / Add Payment
+                </button>` : ''}
+                <button type="button" onclick="editEntry('${e.id}')" class="text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg cursor-pointer">
+                  <i class="fa-solid fa-pen mr-1"></i> Edit
+                </button>
+                <button type="button" onclick="deleteEntry('${e.id}')" class="text-xs font-semibold bg-red-50 hover:bg-red-100 text-red-600 px-3 py-1.5 rounded-lg cursor-pointer">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+            </div>`;
+        }).join('');
+
+        return `
+          <div>
+            <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 px-1">${formatDateNice(date)}</div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${cards}</div>
+          </div>`;
+      }).join('');
+    }
+
+    // Payment Modal
+    function openPaymentModal(id) {
+      const e = state.entries[id];
+      if (!e) return;
+      const total = (Number(e.acres) || 0) * (Number(e.rate) || 0);
+      const remaining = Math.max(0, total - (Number(e.received) || 0));
+      document.getElementById('payEntryId').value = id;
+      document.getElementById('payFarmerName').textContent = e.farmerName;
+      document.getElementById('payTotal').textContent = formatINR(total);
+      document.getElementById('payRemaining').textContent = formatINR(remaining);
+      const inp = document.getElementById('payAmount');
+      inp.value = '';
+      inp.dataset.remaining = remaining;
+      const m = document.getElementById('paymentModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closePaymentModal() {
+      const m = document.getElementById('paymentModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function fillFullRemaining() {
+      const inp = document.getElementById('payAmount');
+      inp.value = inp.dataset.remaining || 0;
+    }
+
+    function handleAddPayment(ev) {
+      ev.preventDefault();
+      const id = document.getElementById('payEntryId').value;
+      const amt = Number(document.getElementById('payAmount').value) || 0;
+      const e = state.entries[id];
+      if (!e) return;
+
+      e.received = (Number(e.received) || 0) + amt;
+      e.updatedAt = Date.now();
+      saveCache();
+      renderAll();
+      closePaymentModal();
+
+      if (firebaseReady && rootRef) {
+        setSyncStatus('syncing');
+        rootRef.child(`entries/${id}`).update({ received: e.received, updatedAt: e.updatedAt })
+          .then(() => { setSyncStatus('synced'); showToast(`Added ${formatINR(amt)} payment!`); })
+          .catch(() => { setSyncStatus('offline'); showToast('Updated locally (offline).'); });
+      } else {
+        showToast(`Added ${formatINR(amt)} payment!`);
+      }
+    }
+
+    // =========================================================================
+    // 3. FUEL / MILL LOGS (CRUD + LIVE FIREBASE SYNC)
+    // =========================================================================
+    function handleSaveFuel(e) {
+      e.preventDefault();
+      const id = 'fl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const log = {
+        date: document.getElementById('fuelDate').value,
+        type: document.getElementById('fuelType').value,
+        litres: document.getElementById('fuelLitres').value ? Number(document.getElementById('fuelLitres').value) : null,
+        amount: Number(document.getElementById('fuelAmount').value) || 0,
+        paidBy: document.getElementById('fuelPaidBy').value,
+        notes: document.getElementById('fuelNotes').value.trim(),
+        createdAt: Date.now()
+      };
+
+      state.fuelLogs[id] = log;
+      saveCache();
+      renderAll();
+      document.getElementById('fuelForm').reset();
+      document.getElementById('fuelDate').value = getTodayStr();
+
+      if (firebaseReady && rootRef) {
+        setSyncStatus('syncing');
+        rootRef.child(`fuelLogs/${id}`).set(log)
+          .then(() => { setSyncStatus('synced'); showToast('Fuel log saved & synced!'); })
+          .catch(() => { setSyncStatus('offline'); showToast('Saved locally (offline).'); });
+      } else {
+        showToast('Saved locally (offline).');
+      }
+    }
+
+    function deleteFuel(id) {
+      openConfirm('Delete Fuel Log?', 'This fuel record will be removed from both phones.', () => {
+        delete state.fuelLogs[id];
+        saveCache();
+        renderAll();
+        if (firebaseReady && rootRef) {
+          setSyncStatus('syncing');
+          rootRef.child(`fuelLogs/${id}`).remove()
+            .then(() => { setSyncStatus('synced'); showToast('Fuel log deleted.'); })
+            .catch(() => setSyncStatus('offline'));
+        } else {
+          showToast('Fuel log deleted.');
+        }
+      });
+    }
+
+    function renderFuelLogs() {
+      const container = document.getElementById('fuelContainer');
+      const fuels = getFuelArray();
+
+      let grandTotal = 0;
+      const grouped = {};
+      fuels.forEach(f => {
+        grandTotal += Number(f.amount) || 0;
+        const d = f.date || 'Unknown';
+        if (!grouped[d]) grouped[d] = [];
+        grouped[d].push(f);
+      });
+
+      document.getElementById('fuelOverallBadge').textContent = `Total: ${formatINR(grandTotal)}`;
+
+      const sortedDates = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
+      if (sortedDates.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-xl p-10 text-center border border-dashed border-slate-300">
+            <i class="fa-solid fa-gas-pump text-3xl text-slate-300 mb-2"></i>
+            <p class="font-semibold text-slate-600 text-sm">No Fuel / Mill Logs Found</p>
+            <p class="text-xs text-slate-400 mt-1">Use the form above to record Diesel, Petrol, or Oil expenses.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = sortedDates.map(date => {
+        const daySum = grouped[date].reduce((acc, f) => acc + (Number(f.amount) || 0), 0);
+        const cards = grouped[date].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).map(f => {
+          const iconBg = f.type === 'Diesel' ? 'bg-orange-100 text-orange-600' : (f.type === 'Petrol' ? 'bg-yellow-100 text-yellow-700' : 'bg-slate-100 text-slate-700');
+          return `
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${iconBg}">
+                  <i class="fa-solid fa-gas-pump"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-bold text-slate-900 text-sm">${escapeHtml(f.type)}</span>
+                    <span class="text-[11px] font-semibold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">Paid by: ${escapeHtml(f.paidBy)}</span>
+                  </div>
+                  <div class="text-xs text-slate-500 mt-0.5 truncate">
+                    ${f.litres ? `${f.litres} Litres` : ''}${f.litres && f.notes ? ' • ' : ''}${escapeHtml(f.notes || '')}
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <div class="font-extrabold text-base text-slate-900">${formatINR(f.amount)}</div>
+                <button type="button" onclick="deleteFuel('${f.id}')" class="text-xs bg-red-50 hover:bg-red-100 text-red-600 px-2.5 py-1.5 rounded-lg cursor-pointer">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+            </div>`;
+        }).join('');
+
+        return `
+          <div>
+            <div class="flex items-center justify-between mb-2 px-1">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">${formatDateNice(date)}</span>
+              <span class="text-xs font-bold text-orange-700">Day Total: ${formatINR(daySum)}</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${cards}</div>
+          </div>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 4. DATE REPORT
+    // =========================================================================
+    function setReportToday() {
+      document.getElementById('reportDatePicker').value = getTodayStr();
+      renderDateReport();
+    }
+
+    function shiftReportDate(days) {
+      const picker = document.getElementById('reportDatePicker');
+      const base = picker.value || getTodayStr();
+      const d = new Date(base + 'T00:00:00');
+      d.setDate(d.getDate() + days);
+      const offset = d.getTimezoneOffset();
+      picker.value = new Date(d.getTime() - offset * 60000).toISOString().split('T')[0];
+      renderDateReport();
+    }
+
+    function renderDateReport() {
+      const picker = document.getElementById('reportDatePicker');
+      if (!picker.value) picker.value = getTodayStr();
+      const selDate = picker.value;
+      document.getElementById('repDateLabel').textContent = formatDateNice(selDate);
+
+      const dayEntries = getEntriesArray().filter(e => e.date === selDate);
+      const dayFuels = getFuelArray().filter(f => f.date === selDate);
+
+      // Fuel totals for date
+      let dieselAmt = 0;
+      let petrolAmt = 0;
+      let oilAmt = 0;
+      dayFuels.forEach(f => {
+        const amt = Number(f.amount) || 0;
+        if (f.type === 'Diesel') dieselAmt += amt;
+        else if (f.type === 'Petrol') petrolAmt += amt;
+        else oilAmt += amt;
+      });
+      const totalFuelAmt = dieselAmt + petrolAmt + oilAmt;
+
+      // Farmer totals for date
+      let dayAcres = 0;
+      let dayRevenue = 0;
+      let dayReceived = 0;
+      dayEntries.forEach(e => {
+        const acres = Number(e.acres) || 0;
+        const rate = Number(e.rate) || 0;
+        dayAcres += acres;
+        dayRevenue += acres * rate;
+        dayReceived += Number(e.received) || 0;
+      });
+      const dayRemaining = Math.max(0, dayRevenue - dayReceived);
+
+      // Update 4 Tiles
+      document.getElementById('repTotalDiesel').textContent = formatINR(totalFuelAmt);
+      document.getElementById('repFuelSplit').textContent =
+        `Diesel: ${formatINR(dieselAmt)}${petrolAmt > 0 ? ' | Petrol: ' + formatINR(petrolAmt) : ''}${oilAmt > 0 ? ' | Oil: ' + formatINR(oilAmt) : ''}`;
+      document.getElementById('repTotalAcres').textContent = dayAcres.toFixed(2);
+      document.getElementById('repFarmerCount').textContent = `${dayEntries.length} farmer job${dayEntries.length === 1 ? '' : 's'}`;
+      document.getElementById('repTotalReceived').textContent = formatINR(dayReceived);
+      document.getElementById('repRemainingNote').textContent = `Remaining: ${formatINR(dayRemaining)}`;
+      document.getElementById('repTotalRevenue').textContent = formatINR(dayRevenue);
+
+      // Populate Table
+      const tbody = document.getElementById('repTableBody');
+      const emptyState = document.getElementById('repEmptyState');
+
+      if (dayEntries.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      tbody.innerHTML = dayEntries.map(e => {
+        const total = (Number(e.acres) || 0) * (Number(e.rate) || 0);
+        const received = Number(e.received) || 0;
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3.5 px-4 font-bold text-slate-900">${escapeHtml(e.farmerName)}</td>
+            <td class="py-3.5 px-4 text-slate-600">${escapeHtml(e.village || '-')}</td>
+            <td class="py-3.5 px-4 text-right font-semibold text-slate-800">${Number(e.acres).toFixed(2)}</td>
+            <td class="py-3.5 px-4 text-right text-slate-600">${formatINR(e.rate)}</td>
+            <td class="py-3.5 px-4 text-right font-bold text-slate-900">${formatINR(total)}</td>
+            <td class="py-3.5 px-4 text-right font-bold text-brand-700">${formatINR(received)}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 5. SETTINGS, BACKUP & CLEAR
+    // =========================================================================
+    function renderSettings() {
+      document.getElementById('setPartner1').value = state.settings.partner1 || 'Partner 1';
+      document.getElementById('setPartner2').value = state.settings.partner2 || 'Partner 2';
+      document.getElementById('setDefaultRate').value = state.settings.defaultRate || 2000;
+    }
+
+    function handleSaveSettings(e) {
+      e.preventDefault();
+      state.settings = {
+        partner1: document.getElementById('setPartner1').value.trim() || 'Partner 1',
+        partner2: document.getElementById('setPartner2').value.trim() || 'Partner 2',
+        defaultRate: Number(document.getElementById('setDefaultRate').value) || 2000
+      };
+      saveCache();
+      renderAll();
+
+      if (firebaseReady && rootRef) {
+        setSyncStatus('syncing');
+        rootRef.child('settings').set(state.settings)
+          .then(() => { setSyncStatus('synced'); showToast('Settings saved & synced!'); })
+          .catch(() => { setSyncStatus('offline'); showToast('Saved locally (offline).'); });
+      } else {
+        showToast('Settings saved locally.');
+      }
+    }
+
+    function exportJsonBackup() {
+      const payload = JSON.stringify({
+        app: 'Pala Kutti Machine Manager',
+        exportedAt: new Date().toISOString(),
+        entries: state.entries,
+        fuelLogs: state.fuelLogs,
+        settings: state.settings
+      }, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `pala-kutti-backup-${getTodayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON backup exported!');
+    }
+
+    function importJsonBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const importedEntries = parsed.entries && typeof parsed.entries === 'object' ? parsed.entries : {};
+          const importedFuel = parsed.fuelLogs && typeof parsed.fuelLogs === 'object' ? parsed.fuelLogs : {};
+          const importedSettings = parsed.settings && typeof parsed.settings === 'object' ? parsed.settings : state.settings;
+
+          state.entries = importedEntries;
+          state.fuelLogs = importedFuel;
+          state.settings = importedSettings;
+          saveCache();
+          renderAll();
+
+          if (firebaseReady && rootRef) {
+            setSyncStatus('syncing');
+            rootRef.set({
+              entries: state.entries,
+              fuelLogs: state.fuelLogs,
+              settings: state.settings
+            })
+              .then(() => { setSyncStatus('synced'); showToast('Backup imported & synced live!'); })
+              .catch(() => { setSyncStatus('offline'); showToast('Imported locally (offline).'); });
+          } else {
+            showToast('Backup imported locally.');
+          }
+        } catch (err) {
+          showToast('Invalid JSON backup file.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function askClearAllData() {
+      openConfirm('Clear All Data?', 'Every farmer entry and fuel log will be deleted from Firebase and both phones.', () => {
+        state.entries = {};
+        state.fuelLogs = {};
+        saveCache();
+        renderAll();
+        if (firebaseReady && rootRef) {
+          setSyncStatus('syncing');
+          rootRef.child('entries').remove();
+          rootRef.child('fuelLogs').remove()
+            .then(() => { setSyncStatus('synced'); showToast('All data cleared.'); })
+            .catch(() => setSyncStatus('offline'));
+        } else {
+          showToast('All local data cleared.');
+        }
+      });
+    }
+
+    // Confirm Modal Helper
+    let confirmCallback = null;
+    function openConfirm(title, message, onYes) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onYes;
+      const m = document.getElementById('confirmModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const m = document.getElementById('confirmModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirmYesBtn').addEventListener('click', () => {
+      if (confirmCallback) confirmCallback();
+      closeConfirmModal();
+    });
+
+    // =========================================================================
+    // BOOTSTRAP APP
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadCache();
+      const today = getTodayStr();
+      document.getElementById('entryDate').value = today;
+      document.getElementById('fuelDate').value = today;
+      document.getElementById('reportDatePicker').value = today;
+      document.getElementById('entryRate').value = state.settings.defaultRate || 2000;
+      renderAll();
+      initFirebase();
+    });
+  </script>
+</body>
+</html>
