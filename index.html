@@ -260,7 +260,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Acres *</label>
               <input type="number" step="any" min="0" id="entryAcres" required placeholder="0" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
@@ -269,16 +269,23 @@
               <label class="block text-xs font-semibold text-slate-600 mb-1">Rate / Acre (₹) *</label>
               <input type="number" step="any" min="0" id="entryRate" required placeholder="2700" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Advance / Paid (₹)</label>
-              <input type="number" step="any" min="0" id="entryReceived" placeholder="0" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
-            </div>
-            <div>
+            <div class="col-span-2 sm:col-span-1">
               <label class="block text-xs font-semibold text-slate-600 mb-1">Added By</label>
               <select id="entryAddedBy" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600">
                 <option value="Partner 1">Partner 1</option>
                 <option value="Partner 2">Partner 2</option>
               </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Advance / Paid (₹)</label>
+              <input type="number" step="any" min="0" id="entryReceived" placeholder="0" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Date of Payment (if paid)</label>
+              <input type="date" id="entryPaymentDate" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600" />
             </div>
           </div>
 
@@ -558,6 +565,7 @@
                 <th class="py-2.5 px-3 text-right">Discount</th>
                 <th class="py-2.5 px-3 text-right">Final Total</th>
                 <th class="py-2.5 px-3 text-right">Paid</th>
+                <th class="py-2.5 px-3">Pay Date</th>
                 <th class="py-2.5 px-3 text-right">Remaining</th>
                 <th class="py-2.5 px-3 text-right">Action</th>
               </tr>
@@ -640,6 +648,11 @@
             </button>
           </div>
           <input type="number" step="any" min="1" required id="apAmountInput" placeholder="Enter amount" class="w-full border-2 border-slate-300 rounded-xl px-4 py-3 text-lg font-extrabold text-slate-900 focus:outline-none focus:border-brand-600" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Date of Payment</label>
+          <input type="date" required id="apPayDate" class="w-full border-2 border-slate-300 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-900 bg-white focus:outline-none focus:border-brand-600" />
         </div>
 
         <div class="flex gap-2">
@@ -773,6 +786,16 @@
         var finalTotal = Math.max(0, gross - discount);
         var remaining = Math.max(0, finalTotal - paid);
         return { gross: gross, paid: paid, discount: discount, finalTotal: finalTotal, remaining: remaining };
+      }
+
+      function getPaymentDate(e) {
+        if (!e) return '';
+        if (e.lastPaymentDate) return e.lastPaymentDate;
+        if (Array.isArray(e.payments) && e.payments.length > 0) {
+          var last = e.payments[e.payments.length - 1];
+          if (last && last.date) return last.date;
+        }
+        return '';
       }
 
       function toast(msg) {
@@ -971,6 +994,7 @@
         if (form) form.reset();
         if ($('entryId')) $('entryId').value = '';
         if ($('entryDate')) $('entryDate').value = getToday();
+        if ($('entryPaymentDate')) $('entryPaymentDate').value = '';
         if ($('entryDiscount')) $('entryDiscount').value = 0;
         if ($('entryFormTitle')) $('entryFormTitle').innerHTML = '<i class="fa-solid fa-plus-circle"></i>New Farmer Entry';
         if ($('entrySubmitBtn')) $('entrySubmitBtn').innerHTML = '<i class="fa-solid fa-floppy-disk mr-1.5"></i>Save Entry';
@@ -994,6 +1018,7 @@
         $('apFarmerName').textContent = (e.farmerName || 'Farmer') + ' • ' + (e.village || '-');
         $('apPendingVal').textContent = fmtINR(f.remaining);
         $('apAmountInput').value = '';
+        if ($('apPayDate')) $('apPayDate').value = getToday();
         $('addPayModal').classList.add('open');
         setTimeout(function () {
           if ($('apAmountInput')) $('apAmountInput').focus();
@@ -1018,9 +1043,12 @@
         );
         if (!ok) return;
 
+        var payDt = getPaymentDate(e) || (f.paid > 0 ? (e.date || getToday()) : '');
         var updated = Object.assign({}, e, {
           discount: Math.max(0, f.gross - f.paid),
           settled: true,
+          settledDate: getToday(),
+          lastPaymentDate: payDt,
           updatedAt: Date.now()
         });
         state.entries[id] = updated;
@@ -1130,9 +1158,12 @@
           if (entryFilter === 'pending' && f.remaining <= 0) return false;
           if (entryFilter === 'paid' && f.remaining > 0) return false;
           if (!q) return true;
+          var pd = getPaymentDate(e);
           return (e.farmerName || '').toLowerCase().indexOf(q) !== -1 ||
             (e.village || '').toLowerCase().indexOf(q) !== -1 ||
-            (e.date || '').toLowerCase().indexOf(q) !== -1;
+            (e.date || '').toLowerCase().indexOf(q) !== -1 ||
+            pd.toLowerCase().indexOf(q) !== -1 ||
+            fmtDate(pd).toLowerCase().indexOf(q) !== -1;
         });
 
         if (filtered.length === 0) {
@@ -1190,12 +1221,21 @@
                 '<div class="bg-emerald-50/70 border border-emerald-200 rounded-xl py-2 px-2">' +
                   '<div class="text-[10px] font-bold text-emerald-700 uppercase">Paid</div>' +
                   '<div class="text-sm sm:text-base font-extrabold text-emerald-700">' + fmtINR(f.paid) + '</div>' +
+                  (f.paid > 0 && getPaymentDate(e) ? '<div class="text-[10px] text-emerald-700/80 font-semibold mt-0.5"><i class="fa-regular fa-calendar mr-0.5"></i>' + fmtDate(getPaymentDate(e)) + '</div>' : '') +
                 '</div>' +
                 '<div class="' + (isPending ? 'bg-amber-50/80 border-amber-200' : 'bg-slate-50 border-slate-200') + ' border rounded-xl py-2 px-2">' +
                   '<div class="text-[10px] font-bold ' + (isPending ? 'text-amber-800' : 'text-slate-500') + ' uppercase">Pending</div>' +
                   '<div class="text-sm sm:text-base font-extrabold ' + (isPending ? 'text-amber-700' : 'text-emerald-700') + '">' + fmtINR(f.remaining) + '</div>' +
                 '</div>' +
               '</div>' +
+              (Array.isArray(e.payments) && e.payments.length > 1
+                ? '<div class="text-[11px] text-slate-600 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">' +
+                    '<span class="font-bold text-slate-500">Payment Dates:</span>' +
+                    e.payments.map(function (p) {
+                      return '<span>' + fmtDate(p.date) + ': <strong class="text-emerald-700">' + fmtINR(p.amount) + '</strong></span>';
+                    }).join('<span class="text-slate-300">•</span>') +
+                  '</div>'
+                : '') +
             '</div>' +
             actionBar +
           '</div>';
@@ -1307,6 +1347,7 @@
             '<td class="py-2.5 px-3 text-right text-rose-600">' + (f.discount > 0 ? '-' + fmtINR(f.discount) : '₹0') + '</td>' +
             '<td class="py-2.5 px-3 text-right font-bold">' + fmtINR(f.finalTotal) + '</td>' +
             '<td class="py-2.5 px-3 text-right text-brand-700 font-semibold">' + fmtINR(f.paid) + '</td>' +
+            '<td class="py-2.5 px-3 text-xs text-slate-600 whitespace-nowrap">' + (f.paid > 0 && getPaymentDate(e) ? fmtDate(getPaymentDate(e)) : '-') + '</td>' +
             '<td class="py-2.5 px-3 text-right font-semibold">' + fmtINR(f.remaining) + '</td>' +
             '<td class="py-2.5 px-3 text-right whitespace-nowrap">' + (f.remaining === 0
               ? '<span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Paid</span>'
@@ -1387,6 +1428,9 @@
             Discount: Math.round(f.discount),
             'Final Total / Revenue': Math.round(f.finalTotal),
             'Payment Received': Math.round(f.paid),
+            'Payment Date': (Array.isArray(e.payments) && e.payments.length > 1)
+              ? e.payments.map(function (p) { return (p.date || '') + ' (' + fmtINR(p.amount) + ')'; }).join(', ')
+              : (f.paid > 0 ? getPaymentDate(e) : ''),
             Remaining: Math.round(f.remaining),
             'Expense Amount': ''
           });
@@ -1401,7 +1445,7 @@
             Type: 'Fuel / Mill',
             'Name / Title': (f.type || 'Fuel') + (f.litres ? ' (' + f.litres + ' L)' : ''),
             'Village / Notes': f.notes || f.paidBy || '',
-            Acres: '', Rate: '', 'Gross Total': '', Discount: '', 'Final Total / Revenue': '', 'Payment Received': '', Remaining: '',
+            Acres: '', Rate: '', 'Gross Total': '', Discount: '', 'Final Total / Revenue': '', 'Payment Received': '', 'Payment Date': '', Remaining: '',
             'Expense Amount': Math.round(amt)
           });
         });
@@ -1415,7 +1459,7 @@
             Type: 'Driver Payment',
             'Name / Title': d.driverName || 'Driver',
             'Village / Notes': d.notes || '',
-            Acres: '', Rate: '', 'Gross Total': '', Discount: '', 'Final Total / Revenue': '', 'Payment Received': '', Remaining: '',
+            Acres: '', Rate: '', 'Gross Total': '', Discount: '', 'Final Total / Revenue': '', 'Payment Received': '', 'Payment Date': '', Remaining: '',
             'Expense Amount': Math.round(amt)
           });
         });
@@ -1429,7 +1473,7 @@
             Type: 'Other Expense',
             'Name / Title': x.title || x.description || 'Expense',
             'Village / Notes': x.notes || '',
-            Acres: '', Rate: '', 'Gross Total': '', Discount: '', 'Final Total / Revenue': '', 'Payment Received': '', Remaining: '',
+            Acres: '', Rate: '', 'Gross Total': '', Discount: '', 'Final Total / Revenue': '', 'Payment Received': '', 'Payment Date': '', Remaining: '',
             'Expense Amount': Math.round(amt)
           });
         });
@@ -1529,7 +1573,13 @@
         // Entry Form Events
         on('entryAcres', 'input', updateEntryCalc);
         on('entryRate', 'input', updateEntryCalc);
-        on('entryReceived', 'input', updateEntryCalc);
+        on('entryReceived', 'input', function () {
+          var v = Number($('entryReceived').value) || 0;
+          if (v > 0 && $('entryPaymentDate') && !$('entryPaymentDate').value) {
+            $('entryPaymentDate').value = ($('entryDate') && $('entryDate').value) || getToday();
+          }
+          updateEntryCalc();
+        });
         on('entryDiscount', 'input', function () { setSettleUI(false); updateEntryCalc(); });
         on('entrySettleToggleBtn', 'click', function () { setSettleUI(!entryIsSettled); updateEntryCalc(); });
         on('entryCancelEditBtn', 'click', function () { resetEntryForm(true); });
@@ -1546,6 +1596,17 @@
           var gross = acres * rate;
           var disc = entryIsSettled ? Math.max(0, gross - paid) : Math.max(0, Number($('entryDiscount').value) || 0);
           var finalTotal = Math.max(0, gross - disc);
+          var payDateVal = $('entryPaymentDate') ? $('entryPaymentDate').value : '';
+          if (paid > 0 && !payDateVal) payDateVal = $('entryDate').value || today;
+          var paymentsArr = [];
+          if (existing && Array.isArray(existing.payments) && existing.payments.length > 0) {
+            paymentsArr = existing.payments.slice();
+            if (payDateVal && paymentsArr.length === 1) {
+              paymentsArr[0] = Object.assign({}, paymentsArr[0], { date: payDateVal, amount: paid });
+            }
+          } else if (paid > 0) {
+            paymentsArr = [{ date: payDateVal, amount: paid }];
+          }
           var rec = {
             date: $('entryDate').value || today,
             farmerName: $('entryFarmerName').value.trim(),
@@ -1555,6 +1616,8 @@
             received: paid,
             discount: disc,
             settled: entryIsSettled || (finalTotal - paid <= 0 && gross > 0),
+            lastPaymentDate: paid > 0 ? payDateVal : '',
+            payments: paymentsArr,
             addedBy: $('entryAddedBy') ? $('entryAddedBy').value : 'Partner 1',
             createdAt: existing ? (existing.createdAt || Date.now()) : Date.now(),
             updatedAt: Date.now()
@@ -1588,18 +1651,26 @@
             toast('Enter a valid amount.');
             return;
           }
+          var payDate = ($('apPayDate') && $('apPayDate').value) ? $('apPayDate').value : getToday();
           var f = entryFin(e);
           var newPaid = f.paid + addAmt;
           var newRem = Math.max(0, f.finalTotal - newPaid);
+          var payments = Array.isArray(e.payments) ? e.payments.slice() : [];
+          if (payments.length === 0 && f.paid > 0) {
+            payments.push({ date: getPaymentDate(e) || e.date || payDate, amount: f.paid });
+          }
+          payments.push({ date: payDate, amount: addAmt });
           var updated = Object.assign({}, e, {
             received: newPaid,
+            lastPaymentDate: payDate,
+            payments: payments,
             settled: newRem === 0 && (f.gross > 0 || newPaid > 0),
             updatedAt: Date.now()
           });
           state.entries[id] = updated;
           closeAddPayModal();
           var targetPath = legacyEntryKeys[id] ? id : ('entries/' + id);
-          writePath(targetPath, updated, newRem === 0 ? 'Payment added — Fully Paid!' : 'Added ' + fmtINR(addAmt) + '!');
+          writePath(targetPath, updated, newRem === 0 ? 'Payment added — Fully Paid!' : 'Added ' + fmtINR(addAmt) + ' (' + fmtDate(payDate) + ')!');
         });
 
         // Delegated Entry Actions (Add Payment / Settle / Edit / Delete)
@@ -1623,6 +1694,7 @@
               $('entryAcres').value = e.acres || 0;
               $('entryRate').value = e.rate || 0;
               $('entryReceived').value = e.received || 0;
+              if ($('entryPaymentDate')) $('entryPaymentDate').value = getPaymentDate(e);
               $('entryDiscount').value = e.discount || 0;
               if ($('entryAddedBy')) $('entryAddedBy').value = e.addedBy || 'Partner 1';
               setSettleUI(Boolean(e.settled));
