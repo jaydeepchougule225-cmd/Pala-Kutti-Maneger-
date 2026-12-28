@@ -114,13 +114,9 @@
       </button>
     </nav>
 
-    <!-- =================================================================== -->
-    <!-- TAB 1: DASHBOARD                                                    -->
-    <!-- =================================================================== -->
+    <!-- TAB 1: DASHBOARD -->
     <section id="tab-dashboard" class="tab-panel active space-y-4">
-      <!-- Summary KPI Tiles -->
       <div class="grid grid-cols-2 lg:grid-cols-3 gap-3">
-        <!-- Total Revenue -->
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
           <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1">
             <span>Total Revenue</span>
@@ -130,7 +126,6 @@
           <div class="text-[11px] text-slate-400 mt-0.5" id="dashDiscountNote">Discounts: ₹0</div>
         </div>
 
-        <!-- Payment Received -->
         <div class="bg-brand-50 rounded-xl p-4 shadow-sm border border-emerald-200">
           <div class="flex items-center justify-between text-xs font-semibold text-emerald-800 mb-1">
             <span>Payment Received</span>
@@ -140,7 +135,6 @@
           <div class="text-[11px] text-emerald-700/80 mt-0.5">Advance + collected cash</div>
         </div>
 
-        <!-- Remaining Payment -->
         <div class="bg-amber-50 rounded-xl p-4 shadow-sm border border-amber-200">
           <div class="flex items-center justify-between text-xs font-semibold text-amber-800 mb-1">
             <span>Remaining Payment</span>
@@ -150,7 +144,6 @@
           <div class="text-[11px] text-amber-700/80 mt-0.5">Pending from farmers</div>
         </div>
 
-        <!-- Total Acres -->
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
           <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1">
             <span>Total Acres</span>
@@ -160,7 +153,6 @@
           <div class="text-[11px] text-slate-400 mt-0.5" id="dashTotalFarmers">0 farmer jobs</div>
         </div>
 
-        <!-- Total Fuel / Mill -->
         <div class="bg-orange-50 rounded-xl p-4 shadow-sm border border-orange-200">
           <div class="flex items-center justify-between text-xs font-semibold text-orange-800 mb-1">
             <span>Total Fuel / Mill</span>
@@ -170,7 +162,6 @@
           <div class="text-[11px] text-orange-800/80 mt-0.5" id="dashFuelSplit">Diesel: ₹0 | Petrol: ₹0</div>
         </div>
 
-        <!-- Other Expenses (Driver Paid + Other) -->
         <div class="bg-rose-50 rounded-xl p-4 shadow-sm border border-rose-200">
           <div class="flex items-center justify-between text-xs font-semibold text-rose-800 mb-1">
             <span>Other Expenses</span>
@@ -181,7 +172,6 @@
         </div>
       </div>
 
-      <!-- Remaining Balance in Account Banner -->
       <div class="bg-slate-900 text-white rounded-xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <p class="text-xs font-semibold text-emerald-300 uppercase tracking-wider">Remaining Balance in Account</p>
@@ -194,7 +184,6 @@
         </div>
       </div>
 
-      <!-- 2x2 Quick-Add Button Grid -->
       <div class="grid grid-cols-2 gap-2.5">
         <button type="button" data-quick-tab="entries" data-quick-focus="entryFarmerName" class="quick-btn bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs sm:text-sm py-3.5 px-3 rounded-xl shadow-sm flex items-center justify-center gap-2 cursor-pointer transition">
           <i class="fa-solid fa-plus-circle"></i><span>Add Palakutti Entry</span>
@@ -210,7 +199,6 @@
         </button>
       </div>
 
-      <!-- Recent Activity -->
       <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
         <h2 class="font-bold text-slate-800 text-sm mb-2 flex items-center gap-2">
           <i class="fa-solid fa-clock-rotate-left text-slate-500"></i>Recent Activity
@@ -219,9 +207,7 @@
       </div>
     </section>
 
-    <!-- =================================================================== -->
-    <!-- TAB 2: DAILY ENTRIES                                                -->
-    <!-- =================================================================== -->
+    <!-- TAB 2: DAILY ENTRIES -->
     <section id="tab-entries" class="tab-panel space-y-4">
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="bg-brand-600 text-white px-4 py-3 flex items-center justify-between">
@@ -273,7 +259,6 @@
             </div>
           </div>
 
-          <!-- Discount / Round-Off & Settle Toggle -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Discount / Round-Off (₹)</label>
@@ -287,7 +272,6 @@
             </div>
           </div>
 
-          <!-- Live Calculation Preview -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
               <span class="block text-[11px] font-semibold text-slate-500">Gross Total</span>
@@ -315,7 +299,6 @@
         </form>
       </div>
 
-      <!-- Search -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <h3 class="font-bold text-slate-800 text-sm">Saved Farmer Entries</h3>
         <input type="text" id="entrySearch" placeholder="Search farmer or village..." class="w-full sm:w-64 bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
@@ -324,9 +307,7 @@
       <div id="entriesContainer" class="space-y-3"></div>
     </section>
 
-    <!-- =================================================================== -->
-    <!-- TAB 3: FUEL / MILL                                                  -->
-    <!-- =================================================================== -->
+    <!-- TAB 3: FUEL / MILL -->
     <section id="tab-fuel" class="tab-panel space-y-4">
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="bg-amber-500 text-white px-4 py-3">
@@ -388,12 +369,9 @@
       <div id="fuelContainer" class="space-y-3"></div>
     </section>
 
-    <!-- =================================================================== -->
-    <!-- TAB 4: DRIVER & EXPENSES                                            -->
-    <!-- =================================================================== -->
+    <!-- TAB 4: DRIVER & EXPENSES -->
     <section id="tab-expenses" class="tab-panel space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <!-- Driver Payment Form -->
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
           <div class="bg-indigo-600 text-white px-4 py-3">
             <h2 class="font-bold text-sm sm:text-base flex items-center gap-2">
@@ -427,7 +405,6 @@
           </form>
         </div>
 
-        <!-- Other Expense Form -->
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
           <div class="bg-rose-600 text-white px-4 py-3">
             <h2 class="font-bold text-sm sm:text-base flex items-center gap-2">
@@ -462,7 +439,6 @@
         </div>
       </div>
 
-      <!-- Lists -->
       <div class="space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="font-bold text-slate-800 text-sm">Driver Payments</h3>
@@ -480,9 +456,7 @@
       </div>
     </section>
 
-    <!-- =================================================================== -->
-    <!-- TAB 5: DATE REPORT                                                  -->
-    <!-- =================================================================== -->
+    <!-- TAB 5: DATE REPORT -->
     <section id="tab-report" class="tab-panel space-y-4">
       <div class="bg-white rounded-xl p-4 shadow-sm border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -497,7 +471,6 @@
         </div>
       </div>
 
-      <!-- Daily Summary Tiles -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="bg-orange-50 rounded-xl p-3.5 border border-orange-200">
           <div class="text-orange-800 text-[11px] font-bold uppercase">Total Diesel / Fuel</div>
@@ -529,7 +502,6 @@
         </div>
       </div>
 
-      <!-- Daily Farmer Breakdown Table -->
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="px-4 py-3 border-b border-slate-200 bg-slate-50 font-bold text-slate-800 text-sm">
           Entries for <span id="repDateLabel" class="text-brand-600">Today</span>
@@ -556,9 +528,7 @@
       </div>
     </section>
 
-    <!-- =================================================================== -->
-    <!-- TAB 6: BACKUP & EXPORT (Single-Sheet Excel + JSON Backup)           -->
-    <!-- =================================================================== -->
+    <!-- TAB 6: BACKUP & EXPORT -->
     <section id="tab-backup" class="tab-panel space-y-4">
       <div class="bg-white rounded-xl p-5 shadow-sm border border-emerald-200 space-y-4">
         <div>
@@ -645,6 +615,7 @@
         otherExpenses: {},
         settings: {}
       };
+      var legacyEntryKeys = {};
 
       var db = null;
       var rootRef = null;
@@ -656,28 +627,31 @@
         return document.getElementById(id);
       }
 
-      function on(id, event, handler) {
+      function on(id, ev, fn) {
         var el = $(id);
-        if (el) el.addEventListener(event, handler);
+        if (el) el.addEventListener(ev, fn);
       }
 
       function getToday() {
         var d = new Date();
-        var off = d.getTimezoneOffset();
-        return new Date(d.getTime() - off * 60000).toISOString().split('T')[0];
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, '0');
+        var day = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
       }
 
-      function fmtINR(v) {
-        var n = Number(v) || 0;
-        return '₹' + Math.round(n).toLocaleString('en-IN');
+      function fmtINR(n) {
+        var num = Math.round(Number(n) || 0);
+        return '₹' + num.toLocaleString('en-IN');
       }
 
-      function fmtDate(s) {
-        if (!s) return '-';
-        var p = String(s).split('-');
-        if (p.length !== 3) return s;
-        var m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        return parseInt(p[2], 10) + ' ' + (m[parseInt(p[1], 10) - 1] || p[1]) + ' ' + p[0];
+      function fmtDate(iso) {
+        if (!iso) return '-';
+        var parts = String(iso).split('-');
+        if (parts.length !== 3) return iso;
+        var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        var mIdx = parseInt(parts[1], 10) - 1;
+        return parts[2] + ' ' + (months[mIdx] || parts[1]) + ' ' + parts[0];
       }
 
       function esc(str) {
@@ -685,71 +659,64 @@
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
       }
 
-      function toList(map) {
-        if (!map || typeof map !== 'object') return [];
-        return Object.keys(map).map(function (id) {
-          var item = map[id] || {};
-          return Object.assign({ id: id }, item);
-        });
+      function toList(obj) {
+        if (!obj || typeof obj !== 'object') return [];
+        return Object.keys(obj).map(function (k) {
+          var item = obj[k];
+          if (!item || typeof item !== 'object') return null;
+          return Object.assign({ id: k }, item);
+        }).filter(Boolean);
       }
 
       function entryFin(e) {
-        var gross = (Number(e.acres) || 0) * (Number(e.rate) || 0);
-        var discount = Math.max(0, Number(e.discount) || 0);
+        var acres = Number(e.acres) || 0;
+        var rate = Number(e.rate) || 0;
+        var gross = acres * rate;
+        var paid = Number(e.received) || 0;
+        var discount = Number(e.discount) || 0;
+        if (e.settled) {
+          discount = Math.max(0, gross - paid);
+        }
         var finalTotal = Math.max(0, gross - discount);
-        var paid = Math.max(0, Number(e.received) || 0);
         var remaining = Math.max(0, finalTotal - paid);
-        return { gross: gross, discount: discount, finalTotal: finalTotal, paid: paid, remaining: remaining };
+        return { gross: gross, paid: paid, discount: discount, finalTotal: finalTotal, remaining: remaining };
       }
 
       function toast(msg) {
         var t = $('toast');
-        var txt = $('toastText');
-        if (!t || !txt) return;
-        txt.textContent = msg;
+        var tx = $('toastText');
+        if (!t || !tx) return;
+        tx.textContent = msg;
         t.classList.remove('opacity-0');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { t.classList.add('opacity-0'); }, 2200);
+        t.classList.add('opacity-100');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          t.classList.remove('opacity-100');
+          t.classList.add('opacity-0');
+        }, 2500);
       }
 
-      function setSyncUI(mode) {
+      function setSyncUI(status) {
         var badge = $('syncBadge');
         var dot = $('syncDot');
         var text = $('syncText');
         if (!badge || !dot || !text) return;
-        if (mode === 'synced') {
-          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-950/30 text-emerald-50 border border-emerald-300/40 shrink-0';
+        if (status === 'synced') {
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/30 text-emerald-50 border border-emerald-300/40 shrink-0';
           dot.className = 'w-2 h-2 rounded-full bg-emerald-300';
           text.textContent = 'Synced';
-        } else if (mode === 'connecting') {
+        } else if (status === 'offline') {
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-500/30 text-rose-50 border border-rose-300/40 shrink-0';
+          dot.className = 'w-2 h-2 rounded-full bg-rose-300';
+          text.textContent = 'Offline';
+        } else {
           badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/30 text-amber-50 border border-amber-300/40 shrink-0';
           dot.className = 'w-2 h-2 rounded-full bg-amber-300 animate-pulse';
           text.textContent = 'Connecting...';
-        } else {
-          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-red-500/30 text-red-50 border border-red-300/40 shrink-0';
-          dot.className = 'w-2 h-2 rounded-full bg-red-300';
-          text.textContent = 'Offline';
-        }
-      }
-
-      // LocalStorage Cache
-      function loadCache() {
-        try {
-          var raw = localStorage.getItem(LOCAL_KEY);
-          if (!raw) return;
-          var parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            state.entries = parsed.entries && typeof parsed.entries === 'object' ? parsed.entries : {};
-            state.fuelLogs = parsed.fuelLogs && typeof parsed.fuelLogs === 'object' ? parsed.fuelLogs : {};
-            state.driverPayments = parsed.driverPayments && typeof parsed.driverPayments === 'object' ? parsed.driverPayments : {};
-            state.otherExpenses = parsed.otherExpenses && typeof parsed.otherExpenses === 'object' ? parsed.otherExpenses : {};
-            state.settings = parsed.settings && typeof parsed.settings === 'object' ? parsed.settings : {};
-          }
-        } catch (err) {
-          console.warn('Cache load error:', err);
         }
       }
 
@@ -761,7 +728,24 @@
         }
       }
 
-      // Firebase Realtime DB Sync (wrapped safely)
+      function loadCache() {
+        try {
+          var raw = localStorage.getItem(LOCAL_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              state.entries = parsed.entries && typeof parsed.entries === 'object' ? parsed.entries : {};
+              state.fuelLogs = parsed.fuelLogs && typeof parsed.fuelLogs === 'object' ? parsed.fuelLogs : {};
+              state.driverPayments = parsed.driverPayments && typeof parsed.driverPayments === 'object' ? parsed.driverPayments : {};
+              state.otherExpenses = parsed.otherExpenses && typeof parsed.otherExpenses === 'object' ? parsed.otherExpenses : {};
+              state.settings = parsed.settings && typeof parsed.settings === 'object' ? parsed.settings : {};
+            }
+          }
+        } catch (err) {
+          console.warn('Cache load error:', err);
+        }
+      }
+
       function initFirebase() {
         try {
           if (typeof firebase === 'undefined' || !firebase.initializeApp) {
@@ -772,7 +756,7 @@
             firebase.initializeApp(FIREBASE_CONFIG);
           }
           db = firebase.database();
-          rootRef = db.ref();
+          rootRef = db.ref('palaKuttiData');
           firebaseReady = true;
 
           db.ref('.info/connected').on('value', function (snap) {
@@ -782,7 +766,27 @@
           rootRef.on('value', function (snap) {
             var data = snap.val();
             if (data && typeof data === 'object') {
-              state.entries = data.entries && typeof data.entries === 'object' ? data.entries : {};
+              var mergedEntries = {};
+              legacyEntryKeys = {};
+
+              if (data.entries && typeof data.entries === 'object') {
+                Object.keys(data.entries).forEach(function (k) {
+                  if (data.entries[k] && typeof data.entries[k] === 'object') {
+                    mergedEntries[k] = data.entries[k];
+                  }
+                });
+              }
+
+              Object.keys(data).forEach(function (k) {
+                if (k.indexOf('e_') === 0 && data[k] && typeof data[k] === 'object') {
+                  if (!mergedEntries[k]) {
+                    mergedEntries[k] = data[k];
+                    legacyEntryKeys[k] = true;
+                  }
+                }
+              });
+
+              state.entries = mergedEntries;
               state.fuelLogs = data.fuelLogs && typeof data.fuelLogs === 'object' ? data.fuelLogs : {};
               state.driverPayments = data.driverPayments && typeof data.driverPayments === 'object' ? data.driverPayments : {};
               state.otherExpenses = data.otherExpenses && typeof data.otherExpenses === 'object' ? data.otherExpenses : {};
@@ -800,7 +804,6 @@
         }
       }
 
-      // Tab Switching
       function switchTab(tabName) {
         var panels = document.querySelectorAll('.tab-panel');
         for (var i = 0; i < panels.length; i++) {
@@ -822,7 +825,6 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
-      // Entry Calculations & Settle Toggle
       function setSettleUI(active) {
         entryIsSettled = active;
         var btn = $('entrySettleToggleBtn');
@@ -873,7 +875,6 @@
         updateEntryCalc();
       }
 
-      // Render Dashboard
       function renderDashboard() {
         var entries = toList(state.entries);
         var fuels = toList(state.fuelLogs);
@@ -914,7 +915,6 @@
         if ($('dashAccountBalance')) $('dashAccountBalance').textContent = fmtINR(rec - totalFuel - driverTotal - otherTotal);
         if ($('dashNetEarnings')) $('dashNetEarnings').textContent = fmtINR(rev - totalFuel - driverTotal - otherTotal);
 
-        // Recent Activity
         var recentEl = $('dashRecentActivity');
         if (!recentEl) return;
         var items = []
@@ -945,7 +945,6 @@
         }
       }
 
-      // Render Daily Entries
       function renderEntries() {
         var box = $('entriesContainer');
         if (!box) return;
@@ -992,7 +991,6 @@
         }).join('');
       }
 
-      // Render Fuel Logs
       function renderFuel() {
         var box = $('fuelContainer');
         if (!box) return;
@@ -1018,7 +1016,6 @@
         }).join('');
       }
 
-      // Render Driver & Other Expenses
       function renderExpenses() {
         var dList = toList(state.driverPayments).sort(function (a, b) { return (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0); });
         var dTotal = dList.reduce(function (s, d) { return s + (Number(d.amount) || 0); }, 0);
@@ -1051,7 +1048,6 @@
         }
       }
 
-      // Render Date Report
       function renderReport() {
         var picker = $('reportDatePicker');
         if (!picker) return;
@@ -1116,7 +1112,6 @@
         renderReport();
       }
 
-      // Firebase / Cache Write Helper
       function writePath(path, val, msg) {
         saveCache();
         renderAll();
@@ -1137,7 +1132,9 @@
         renderAll();
         if (firebaseReady && rootRef) {
           setSyncUI('connecting');
-          rootRef.child(collection + '/' + id).remove()
+          var targetPath = (collection === 'entries' && legacyEntryKeys[id]) ? id : (collection + '/' + id);
+          if (collection === 'entries' && legacyEntryKeys[id]) delete legacyEntryKeys[id];
+          rootRef.child(targetPath).remove()
             .then(function () { setSyncUI('synced'); toast(msg || 'Deleted!'); })
             .catch(function () { setSyncUI('offline'); toast('Deleted locally.'); });
         } else {
@@ -1156,10 +1153,10 @@
           updatedAt: Date.now()
         });
         state.entries[id] = updated;
-        writePath('entries/' + id, updated, 'Settled at ' + fmtINR(f.paid) + '!');
+        var targetPath = legacyEntryKeys[id] ? id : ('entries/' + id);
+        writePath(targetPath, updated, 'Settled at ' + fmtINR(f.paid) + '!');
       }
 
-      // Single-Sheet Excel Export ("All Data")
       function exportSingleSheetExcel() {
         if (typeof XLSX === 'undefined') {
           toast('Excel library still loading or offline.');
@@ -1264,7 +1261,6 @@
         toast('Excel downloaded (All Data sheet)!');
       }
 
-      // Initialize Everything Safely
       document.addEventListener('DOMContentLoaded', function () {
         loadCache();
         var today = getToday();
@@ -1272,7 +1268,6 @@
           if ($(id)) $(id).value = today;
         });
 
-        // Tab Navigation Buttons
         var navBtns = document.querySelectorAll('.nav-btn');
         for (var i = 0; i < navBtns.length; i++) {
           (function (btn) {
@@ -1282,7 +1277,6 @@
           })(navBtns[i]);
         }
 
-        // Quick-Add Buttons
         var qBtns = document.querySelectorAll('.quick-btn');
         for (var j = 0; j < qBtns.length; j++) {
           (function (btn) {
@@ -1299,7 +1293,6 @@
           })(qBtns[j]);
         }
 
-        // Entry Form Events
         on('entryAcres', 'input', updateEntryCalc);
         on('entryRate', 'input', updateEntryCalc);
         on('entryReceived', 'input', updateEntryCalc);
@@ -1332,10 +1325,10 @@
           };
           state.entries[id] = rec;
           resetEntryForm();
-          writePath('entries/' + id, rec, exId ? 'Entry updated!' : 'Entry saved!');
+          var targetPath = legacyEntryKeys[id] ? id : ('entries/' + id);
+          writePath(targetPath, rec, exId ? 'Entry updated!' : 'Entry saved!');
         });
 
-        // Delegated Entry Actions (Settle / Edit / Delete)
         document.addEventListener('click', function (ev) {
           var actBtn = ev.target.closest('.entry-act');
           if (actBtn) {
@@ -1371,7 +1364,6 @@
           }
         });
 
-        // Fuel Form
         on('fuelForm', 'submit', function (ev) {
           ev.preventDefault();
           var id = 'fl_' + Date.now();
@@ -1390,7 +1382,6 @@
           writePath('fuelLogs/' + id, rec, 'Fuel log saved!');
         });
 
-        // Driver Payment Form
         on('driverForm', 'submit', function (ev) {
           ev.preventDefault();
           var id = 'dr_' + Date.now();
@@ -1407,7 +1398,6 @@
           writePath('driverPayments/' + id, rec, 'Driver payment saved!');
         });
 
-        // Other Expense Form
         on('otherExpenseForm', 'submit', function (ev) {
           ev.preventDefault();
           var id = 'ex_' + Date.now();
@@ -1424,14 +1414,12 @@
           writePath('otherExpenses/' + id, rec, 'Expense saved!');
         });
 
-        // Date Report Controls
         on('reportDatePicker', 'change', renderReport);
         on('repTodayBtn', 'click', function () {
           if ($('reportDatePicker')) $('reportDatePicker').value = getToday();
           renderReport();
         });
 
-        // Backup & Export Controls
         on('exportExcelBtn', 'click', exportSingleSheetExcel);
         on('exportJsonBtn', 'click', function () {
           var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -1466,7 +1454,6 @@
           ev.target.value = '';
         });
 
-        // Initial Render + Firebase Connect
         renderAll();
         updateEntryCalc();
         initFirebase();
